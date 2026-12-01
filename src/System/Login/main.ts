@@ -33,11 +33,16 @@ import "../../ui/theme.css";
 export async function main(os: SystemInterface): Promise<void> {
   const root = await os.display.root();
   // No user database yet: a fresh install (first visit or factory reset).
-  const freshInstall = !(await os.fs.stat("/etc/passwd").then(() => true, () => false));
+  // The console is only for the very first visit: once seeded we leave a flag
+  // in localStorage (wiped by a factory reset), so if the browser later drops
+  // OPFS the system quietly reinstalls instead of replaying the boot theatre.
+  const seeded = await os.fs.stat("/etc/passwd").then(() => true, () => false);
+  const freshInstall = !seeded && !installedBefore();
   const rebooted = takeRebootMark();
   if (freshInstall) await bootConsole(root);
   else if (rebooted) await splashScreen(root);
   await seedUsers(os);
+  markInstalled();
 
   // Boot goes straight in: as the owner if still signed in to the backend,
   // else as guest. Other users log out first and pick themselves at the prompt.
@@ -60,6 +65,24 @@ export async function main(os: SystemInterface): Promise<void> {
       await new Promise<never>(() => {}); // nothing runs between now and the unload
     }
     user = undefined;
+  }
+}
+
+const INSTALLED_FLAG = "portfolio.installed";
+
+function installedBefore(): boolean {
+  try {
+    return localStorage.getItem(INSTALLED_FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markInstalled(): void {
+  try {
+    localStorage.setItem(INSTALLED_FLAG, "1");
+  } catch {
+    // storage blocked: the console may show again, harmless
   }
 }
 
