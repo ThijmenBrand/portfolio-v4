@@ -1,12 +1,14 @@
 # Portfolio on Coolify. Coolify builds the image from this repo (GitHub App)
-# and routes thijmenbrand.nl to web:8080. Secrets stay on the host in
-# /srv/portfolio/api.env; state lives in /srv/portfolio/{cloud-data,documents}.
+# and routes thijmenbrand.nl to web:8080. The API's secrets are Coolify
+# environment variables; state lives in /srv/portfolio/{cloud-data,documents}.
 
 services:
   web:
     build:
       context: .
       dockerfile: Dockerfile
+    expose:
+      - "8080"
     read_only: true
     tmpfs:
       - /tmp                     # Caddy's config/data dirs (XDG_* in the Dockerfile)
@@ -37,13 +39,6 @@ services:
       OWNER_TOTP_SECRET: ${OWNER_TOTP_SECRET}
       SESSION_SECRET: ${SESSION_SECRET}
       SIMPLELOGIN_API_KEY: ${SIMPLELOGIN_API_KEY}
-    read_only: true
-    env_file: /srv/portfolio/api.env
-    environment:
-      NODE_ENV: production
-      PORT: "8787"
-      CLOUD_DB: /data/cloud.db
-      CLOUD_DOCS: /docs
     read_only: true
     volumes:
       - /srv/portfolio/cloud-data:/data
