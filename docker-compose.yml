@@ -41,8 +41,8 @@ services:
       SIMPLELOGIN_API_KEY: ${SIMPLELOGIN_API_KEY}
     read_only: true
     volumes:
-      - /srv/portfolio/cloud-data:/data
-      - /srv/portfolio/documents:/docs
+      - ./cloud-data:/data
+      - ./documents:/docs
     tmpfs:
       - /tmp                     # SQLite wants somewhere to write temporaries
     user: "65532:65532"
