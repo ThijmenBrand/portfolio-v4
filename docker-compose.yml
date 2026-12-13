@@ -26,6 +26,18 @@ services:
       context: .
       dockerfile: Dockerfile
     command: ["node", "/app/server/main.ts"]
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      CLOUD_DB: /data/cloud.db
+      CLOUD_DOCS: /docs
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+      OWNER_USERNAME: ${OWNER_USERNAME}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH}
+      OWNER_TOTP_SECRET: ${OWNER_TOTP_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET}
+      SIMPLELOGIN_API_KEY: ${SIMPLELOGIN_API_KEY}
+    read_only: true
     env_file: /srv/portfolio/api.env
     environment:
       NODE_ENV: production
